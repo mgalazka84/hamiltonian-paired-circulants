@@ -1,4 +1,4 @@
-"""Reproduce the finite checks in 'Hamiltonian-paired circulant graphs of valency four'.
+"""Reproduce the finite checks in 'Hamiltonian-paired quartic circulants and optimal square switches'.
 
 Run 'python verify.py census' or 'python verify.py witness 13 1 5'.
 The Hamilton-cycle search uses only the adjacency list of the input graph.
@@ -84,6 +84,48 @@ class Witness:
     remaining_cycles: tuple[Cycle, ...]
 
 
+def first_hit(m: int, step: int, start: int, width: int) -> int:
+    """Least j >= 0 such that (start + j*step) % m < width.
+
+    Preconditions: m >= 1, gcd(step,m)=1 and width > 0. Reflect the
+    target interval onto itself to make the step at most half the modulus.
+    Use an explicit stack for the Euclidean recursion.
+    """
+    if m < 1 or width <= 0 or gcd(step, m) != 1:
+        raise ValueError("A positive modulus, unit step and positive width are required.")
+    step, start = step % m, start % m
+    stack = []
+    while start >= width:
+        if 2 * step > m:
+            start = (width - 1 - start) % m
+            step = m - step
+        stack.append((m, step, start))
+        m, step, start = step, (-m) % step, (start - m) % step
+    j = 0
+    while stack:
+        m, step, start = stack.pop()
+        j = ((j + 1) * m - start + step - 1) // step
+    return j
+
+
+def first_shift(n: int, k: int) -> int | None:
+    """Least t in [2, floor(n/2)] separating the two splitting tests."""
+    u = pow(k, -1, n)
+    h = magnitude(u, n)
+    # Rows are (first t, last t, first residue, last residue), inclusive.
+    rectangles = ((2, k - 1, h, n - h),
+                  (k + 1, n // 2, 2, h - 1),
+                  (k + 1, n // 2, n - h + 1, n - 2))
+    hits = []
+    for lo, hi, left, right in rectangles:
+        if lo > hi or left > right:
+            continue
+        t = lo + first_hit(n, u, u * lo - left, right - left + 1)
+        if t <= hi:
+            hits.append(t)
+    return min(hits, default=None)
+
+
 def construct(n: int, a: int, b: int) -> Witness | None:
     """Return a checked counterexample in the user's original vertex labels."""
     check_input(n, a, b)
@@ -99,16 +141,8 @@ def construct(n: int, a: int, b: int) -> Witness | None:
         k = magnitude(b * pow(a, -1, n), n)
         if (n, k) == (5, 2) or (n % 4 == 0 and 2 * k + 2 == n):
             return None
-        inverse = pow(k, -1, n)
-        h = magnitude(inverse, n)
-        for t in range(2, n // 2 + 1):
-            if t == k:
-                continue
-            splits_red = t < k
-            splits_blue = 2 <= magnitude(inverse * t, n) < h
-            if splits_red != splits_blue:
-                break
-        else:
+        t = first_shift(n, k)
+        if t is None:
             raise AssertionError("No distinguishing shift was found.")
         # Multiplication by a returns from the normal form to the input labels.
         b = (a * k) % n

@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "Please cite this software when using its verification routines."
+type: software
+title: "Hamiltonian-paired quartic circulants and optimal square switches: verification code"
+authors:
+  - family-names: "Gałązka"
+    given-names: "Marek"
+    affiliation: "Adam Mickiewicz University, Poznań"
+  - family-names: "Wdowicka"
+    given-names: "Hanna"
+    affiliation: "Poznań University of Economics and Business"
+    orcid: "https://orcid.org/0000-0003-2045-9831"
+version: "1.1"
+license: MIT
+repository-code: "https://github.com/mgalazka84/hamiltonian-paired-circulants"
+keywords:
+  - "circulant graphs"
+  - "Hamilton cycles"
+  - "breadth-first search"
+  - "alternating 4-cycles"
+  - "2-factors"
+abstract: >-
+  Python code for verifying Hamiltonian pairing and minimum switch
+  distance in connected quartic circulants. Includes constructive
+  witnesses, a direct search over Hamilton cycles and a separate
+  breadth-first search over all reachable two-factor colourings
+  until a minimum is found or the state space is exhausted.
